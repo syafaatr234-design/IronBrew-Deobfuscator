@@ -29,6 +29,7 @@ IronBrew Static Deobfuscator takes a script protected by **IronBrew 2** (or supp
 - **Static Analysis**: No Lua or Luau runtime execution — safe to run on untrusted scripts.
 - **Zero External Dependencies**: Pure Python using only the standard library.
 - **Full Lifting, Not Just a Dump**: Reconstructs expressions, method calls (`obj:Method(...)`), table indexing, arithmetic/unary operations, control-flow labels/loops, and nested `function(...) ... end` closures.
+- **Goto-Free Output (`python/` & `nodejs/`)**: The Python and Node.js implementations reconstruct control flow as structured `if`/`else`, `while`, `for` and `break` blocks instead of `goto`/`::label::` — both versions produce identical output.
 - **Batch Mode & Reporting**: Supports both single-file deobfuscation and directory batch runs with JSON summary reports.
 
 ---
@@ -83,6 +84,25 @@ Batch directory with JSON report:
 python ironbrew2/deobfuscator.py samples/ -o deobfuscated/ --report report.json
 ```
 
+### IronBrew 2 — Python & Node.js Versions (Goto-Free)
+
+Two equivalent implementations of the IronBrew 2 pipeline whose lifter emits **structured Lua without any `goto` statements**. Control flow is rebuilt from the CFG (dominators / post-dominators) as `if`/`else`, `while`, numeric `for`, and `break`; regions that cannot be structured fall back to a `while true` dispatch loop — still goto-free.
+
+Python version:
+```bash
+python python/deobfuscator.py input.lua -o output.lua
+python python/test_lifter.py        # lifter self-check (no-goto assertions)
+```
+
+Node.js version (stdlib only, Node >= 18):
+```bash
+cd nodejs
+node deobfuscator.js input.lua -o output.lua
+npm test                             # lifter self-check (no-goto assertions)
+```
+
+Batch mode works the same in both versions (`input_dir/ -o out_dir/ --report report.json`).
+
 ### IronBrew 1 (Experimental)
 
 Single file:
@@ -112,6 +132,23 @@ ironbrew-deobfuscator/
 │   ├── lifter.py
 │   ├── deobfuscator.py
 │   └── download_samples.py
+├── python/                    # Python version — goto-free structured lifter
+│   ├── lzw_decoder.py
+│   ├── lua_parser.py
+│   ├── bytecode_reader.py
+│   ├── op_classifier.py
+│   ├── lifter.py              # goto-free (if/while/for) lifter
+│   ├── deobfuscator.py
+│   └── test_lifter.py
+├── nodejs/                    # Node.js version — goto-free structured lifter
+│   ├── lzw_decoder.js
+│   ├── lua_parser.js
+│   ├── bytecode_reader.js
+│   ├── op_classifier.js
+│   ├── lifter.js              # goto-free (if/while/for) lifter
+│   ├── deobfuscator.js
+│   ├── package.json
+│   └── test_lifter.js
 └── ironbrew1/
     ├── payload_decoder.py
     ├── cff_unflattener.py

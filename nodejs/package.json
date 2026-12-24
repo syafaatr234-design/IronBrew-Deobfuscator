@@ -1,0 +1,13 @@
+{
+  "name": "ironbrew2-deobfuscator",
+  "version": "1.0.0",
+  "description": "Static IronBrew2 Lua deobfuscator (Node.js version; emitted Lua is goto-free)",
+  "main": "deobfuscator.js",
+  "scripts": {
+    "deobfuscate": "node deobfuscator.js",
+    "test": "node test_lifter.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
